@@ -35,7 +35,7 @@ python analysis.py
 
 ## Triển khai đầy đủ
 
-Xem [hướng dẫn từng bước và 10 câu phân tích](docs/HUONG_DAN.md) và [kết quả kiểm thử](docs/KET_QUA.md). Cần Docker Desktop chạy Linux containers, Compose v2 và Power BI Desktop. Giữ file gốc được cấp riêng với tên data.csv. Lệnh check.py chỉ dùng cho bộ User0 đầy đủ. Tách riêng volume nếu đổi bộ dữ liệu vì ID phụ thuộc số thứ tự dòng.
+Cần Docker Desktop chạy Linux containers, Compose v2 và Power BI Desktop. Giữ file gốc được cấp riêng với tên data.csv. Lệnh check.py chỉ dùng cho bộ User0 đầy đủ. Tách riêng volume nếu đổi bộ dữ liệu vì ID phụ thuộc số thứ tự dòng.
 
 | Thành phần | Tệp |
 |---|---|
@@ -52,5 +52,3 @@ Tỷ lệ fraud tính trên tất cả lượt thử. Chỉ giao dịch không f
 ## Phạm vi chia sẻ
 
 Git chỉ lưu mã, tài liệu và dữ liệu giả lập. Tự cung cấp CSV gốc, tạo .env từ env.example và dựng báo cáo từ PowerQuery.m cùng Measures.dax. File PBIX có thể chứa dữ liệu nhập. Chỉ chia sẻ bản chứa dữ liệu khi được phép. Cụm HDFS một nút dành cho thực hành cục bộ. Không công khai các cổng dịch vụ.
-
-[Chuyển thư mục và đưa mã lên GitHub](docs/GITHUB.md)

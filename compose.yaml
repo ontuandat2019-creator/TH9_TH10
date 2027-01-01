@@ -35,6 +35,12 @@ services:
   hdfs:
     image: apache/hadoop:3.3.6
     hostname: hdfs
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -safemode get 2>&1 | grep -q 'Safe mode is OFF'"]
+      interval: 10s
+      timeout: 15s
+      retries: 12
+      start_period: 45s
     user: "0:0"
     environment:
       HADOOP_CONF_DIR: /tmp/hd10
@@ -48,11 +54,17 @@ services:
     profiles: ["jobs"]
     entrypoint: ["python","producer.py"]
   spark:
+    depends_on:
+      hdfs:
+        condition: service_healthy
     <<: *python
     profiles: ["jobs"]
     command: ["spark-submit","--master","local[2]","--packages","org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5","stream.py"]
     ports: ["127.0.0.1:4040:4040"]
   bi:
+    depends_on:
+      hdfs:
+        condition: service_healthy
     <<: *python
     command: ["python","bridge.py"]
     ports: ["127.0.0.1:8765:8765"]

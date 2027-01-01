@@ -1,0 +1,79 @@
+x-python: &python
+  build: .
+  image: hd10-python:local
+  volumes:
+    - .:/lab
+    - ivy:/root/.ivy2
+  environment:
+    FX_DEMO: ${FX_DEMO:-}
+    HADOOP_USER_NAME: hadoop
+services:
+  kafka-init:
+    image: apache/kafka:3.9.0
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec", "chown 1000:1000 /tmp/kraft-combined-logs"]
+    volumes:
+      - broker:/tmp/kraft-combined-logs
+  kafka:
+    image: apache/kafka:3.9.0
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - broker:/tmp/kraft-combined-logs
+  hdfs:
+    image: apache/hadoop:3.3.6
+    hostname: hdfs
+    user: "0:0"
+    environment:
+      HADOOP_CONF_DIR: /tmp/hd10
+    entrypoint: ["/bin/bash","/lab/hadoop.sh"]
+    volumes:
+      - .:/lab:ro
+      - store:/store
+    ports: ["127.0.0.1:9870:9870","127.0.0.1:9864:9864"]
+  producer:
+    <<: *python
+    profiles: ["jobs"]
+    entrypoint: ["python","producer.py"]
+  spark:
+    <<: *python
+    profiles: ["jobs"]
+    command: ["spark-submit","--master","local[2]","--packages","org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5","stream.py"]
+    ports: ["127.0.0.1:4040:4040"]
+  bi:
+    <<: *python
+    command: ["python","bridge.py"]
+    ports: ["127.0.0.1:8765:8765"]
+  airflow:
+    image: apache/airflow:2.10.5-python3.11
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      POWERBI_ENABLED: ${POWERBI_ENABLED:-0}
+      TENANT_ID: ${TENANT_ID:-}
+      CLIENT_ID: ${CLIENT_ID:-}
+      CLIENT_SECRET: ${CLIENT_SECRET:-}
+      GROUP_ID: ${GROUP_ID:-}
+      DATASET_ID: ${DATASET_ID:-}
+    volumes:
+      - airflowdata:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+    ports: ["127.0.0.1:8080:8080"]
+volumes:
+  store:
+  broker:
+  ivy:
+  airflowdata:

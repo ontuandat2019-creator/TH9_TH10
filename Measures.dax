@@ -1,0 +1,23 @@
+Luot = COUNTROWS(Tx)
+
+ThanhCong = CALCULATE([Luot], Tx[success] = 1) + 0
+
+TongVND = SUM(Tx[vnd])
+
+GiaTriUSD = CALCULATE(SUM(Tx[usd]), Tx[success] = 1)
+
+GianLan = SUM(Tx[fraud])
+
+TyLeFraud = DIVIDE([GianLan], [Luot])
+
+Loi = COUNTROWS(FILTER(Tx, LEN(TRIM(Tx[error])) > 0)) + 0
+
+TrungBinhVND = DIVIDE([TongVND], [ThanhCong])
+
+TyLeNen = CALCULATE([TyLeFraud], REMOVEFILTERS(Tx[merchant], Tx[city], Tx[state]))
+
+CanhBao = IF([Luot] >= 30 && [TyLeFraud] > 2 * [TyLeNen], 1, 0)
+
+SoNgayHoatDong = CALCULATE(DISTINCTCOUNT(Tx[tx_date]), Tx[success] = 1)
+
+LuotMoiNgay = DIVIDE([ThanhCong], [SoNgayHoatDong])

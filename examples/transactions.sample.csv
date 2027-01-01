@@ -1,0 +1,6 @@
+User,Card,Year,Month,Day,Time,Amount,Use Chip,Merchant Name,Merchant City,Merchant State,Zip,MCC,Errors?,Is Fraud?
+1,0,2024,12,31,23:58,$10.00,Chip Transaction,SHOP_A,Sample Town,CA,,5411,,No
+1,1,2025,1,1,00:01,$50.00,Online Transaction,SHOP_B,ONLINE,,,3000,,Yes
+1,0,2025,1,1,00:02,$20.00,Chip Transaction,SHOP_A,Sample Town,CA,,5411,Bad PIN,No
+1,0,2025,1,1,00:03,$-2.50,Chip Transaction,SHOP_A,Sample Town,CA,,5411,,No
+2,0,2025,1,4,09:30,$200.00,Chip Transaction,SHOP_B,Sample Town,CA,,5411,,No
